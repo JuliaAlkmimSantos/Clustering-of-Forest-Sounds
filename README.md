@@ -1,148 +1,166 @@
 # Clustering of Forest Sounds
 
-Unsupervised grouping of the sounds in a 24 h rainforest recording from northern Congo, by the
-spectral shape of 25 ms audio frames. The pipeline turns a snippet of the recording into MFCC
-features, clusters them, and gives back **one audio clip per cluster** so you can hear what the
-algorithm grouped, plus the diagnostics that explain why.
+An exploratory project: how do you turn raw rainforest audio into something a clustering algorithm
+can separate, and do the groups it finds mean anything? I took a 24 h recording from a national park
+in northern Congo, cut a night and a day snippet, and grouped every 25 ms frame by its spectral shape,
+with no labels. Then I listened to each cluster and read the plots to interpret what is in the sound.
 
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/JuliaAlkmimSantos/Clustering-of-Forest-Sounds/blob/main/notebooks/forest_sounds_clustering_colab.ipynb)
-![python](https://img.shields.io/badge/python-3.10%2B-blue) ![license](https://img.shields.io/badge/license-MIT-green)
 
-| | Night (20:08) | Day (07:51) |
-|---|---|---|
-| Spectrogram | ![night spectrogram](figures/night_spectrogram.png) | ![day spectrogram](figures/day_spectrogram.png) |
-| Clusters | ![night clusters](figures/night_pca_clusters.png) | ![day clusters](figures/day_pca_clusters.png) |
-| Mean MFCC shape | ![night lines](figures/night_mfcc_lines.png) | ![day lines](figures/day_mfcc_lines.png) |
+**What you can do here**
 
-## What it does
+- Read the walkthrough below, step by step, with the figures and my interpretation of each.
+- Listen to every cluster in [`audio/`](audio/): `night_cluster0.wav` is the background, `night_cluster1.wav` the pulsating call.
+- Rerun the whole analysis on the shipped snippets in about 40 seconds, or on any other window of the recording.
 
-Passive acoustic monitoring produces far more audio than anyone can listen to. Before any species
-classifier can be trained, it helps to know **what kinds of sound a recorder actually captures**:
-how much is background, how many distinct recurring patterns there are, and when they occur.
+---
 
-This project answers that for one recorder of the Elephant Listening Project's Congo soundscape
-grid, with no labels at all:
+## Pipeline for analysis
 
-- a 120 s night snippet separates into **2 clusters**: a steady background (92 % of frames) and a
-  pulsating, periodic call that occupies the remaining 8 %, consistent with an insect or frog;
-- a 120 s day snippet separates into **4 clusters**: a background cluster (65 % of frames) and
-  three smaller clusters (7 %, 8 %, 20 %) with strong and distinct spectral shapes, the
-  signature of overlapping bird vocalisations in the dawn chorus.
+1. **Import and segment audio.** Load the 24 h recording and cut 120 s snippets: night at 20:08 and day at 07:51 the next morning.
+2. **Visualise spectrograms.** Apply the short-time Fourier transform (STFT) to look at the acoustic patterns before modelling them.
+3. **Extract features.** Compute 13 MFCC coefficients for each 25 ms frame, with a 10 ms hop, and standardise them. That gives about 12 000 frames per snippet.
+4. **Reduce dimensions and cluster.** Use PCA to keep the components that hold about 95 % of the variance, then agglomerative clustering (Ward) to group frames with similar spectral shapes.
+5. **Analyse cluster relationships.** Use a dendrogram to see how far apart the groups are and to choose the number of clusters.
+6. **Visualise cluster patterns.** Plot heatmaps and line plots of the mean MFCCs per cluster to find each cluster's characteristic spectral shape.
+7. **Identify key features.** Use violin plots of the coefficients that differ most between clusters.
+8. **Interpret results.** Listen to each cluster, separate background noise from biological signals, and check whether the clusters are good enough to become classes.
 
-Every cluster can be played back (`audio/`), and the figures in `figures/` show which cepstral
-coefficients drive the separation. Results are written to `results/*.json`.
+## Visualisation and results
 
-## How it works
+### Spectrograms
 
-```
-24 h WAV ─► cut 120 s snippet ─► STFT (look) ─┐
-                                              ├─► MFCC frames (13 × ~12 000) ─► StandardScaler
-                                              │        ─► PCA (≈95 % variance) ─► Agglomerative (Ward)
-                                              │                  ├─► dendrogram, mean-MFCC heatmap & curves, violin plots
-                                              └──────────────────┴─► one continuous audio clip per cluster
-```
-
-| Step | Choice | Why |
-|---|---|---|
-| Frames | 200-sample window (25 ms), 80-sample hop (10 ms), 256-point FFT at 8 kHz | short enough to resolve single insect pulses and bird syllables |
-| Features | 13 MFCCs per frame, each standardised | MFCCs summarise spectral *shape*, which is what distinguishes a call from background |
-| Reduction | PCA, 11 components at night (93 % of variance), all 13 by day | denoise before clustering; the elbow plot picks the count |
-| Clustering | agglomerative, Ward linkage | no assumption of spherical clusters; the dendrogram shows how many groups exist |
-| Diagnostics | per-cluster mean MFCC vector; the five coefficients with the largest between-cluster variance | makes the clusters interpretable instead of just numbered |
-| Listening | frames of a cluster merged back into continuous audio | the final check is a human ear |
-
-The package is four small modules:
-
-| Module | Contents |
+| Night (20:08) | Day (07:51) |
 |---|---|
-| `soundscape/features.py` | `load_snippet`, `spectrogram_db`, `mfcc_features` |
-| `soundscape/clustering.py` | `reduce_and_cluster`, `cumulative_variance`, `linkage_matrix`, `cluster_means`, `discriminative_coefficients` |
-| `soundscape/audio.py` | `cluster_audio` (merge frames of one cluster into playable audio), `write_wav` |
-| `soundscape/plots.py` | every figure; clusters use a fixed categorical palette plus marker shapes, spectrograms a single-hue ramp, centred MFCC means a diverging map |
-| `soundscape/pipeline.py` | `SnippetConfig` → `cluster_snippet()` → `export()` (figures, audio, JSON summary) |
+| ![night spectrogram](figures/night_spectrogram.png) | ![day spectrogram](figures/day_spectrogram.png) |
 
-The diagram and node descriptions used by my portfolio site live in `portfolio/system.json`.
+The night snippet is dominated by a constant band between about 2 and 2.8 kHz, typical of insect choruses,
+with a fainter band near 1.7 kHz. The day snippet shows two calls repeating about every 15 seconds: a
+burst around 3 to 3.5 kHz that trails down to 2.5 kHz, and from 0:45 a descending note from about 1.4 to
+1 kHz, preceded by a short note near 2 kHz. Their regular rhythm suggests birds calling and answering.
 
-### Results
+### PCA clusters
 
-Night snippet (offset 60 s, 2 clusters, PCA 11 components):
+| Night: 2 clusters | Day: 4 clusters |
+|---|---|
+| ![night clusters](figures/night_pca_clusters.png) | ![day clusters](figures/day_pca_clusters.png) |
 
-| Cluster | Share of frames | Audio | Character |
+Frames plotted on the two principal components with the most variance. At night, a small group (8 % of
+frames) pulls away from one large mass. By day, the background (65 %) sits apart from three smaller groups.
+
+### Dendrograms
+
+| Night | Day |
+|---|---|
+| ![night dendrogram](figures/night_dendrogram.png) | ![day dendrogram](figures/day_dendrogram.png) |
+
+The tree diagrams show how frames merge into groups. The largest jumps in merge distance confirm
+2 clusters at night and 4 by day.
+
+### Heatmaps
+
+| Night | Day |
+|---|---|
+| ![night heatmap](figures/night_mfcc_heatmap.png) | ![day heatmap](figures/day_mfcc_heatmap.png) |
+
+Each row is a cluster's average MFCC vector. Values near zero (grey) mean "typical frame". Strong red
+or blue means the cluster has a distinctive spectral shape on that coefficient.
+
+### Violin distributions
+
+| Night | Day |
+|---|---|
+| ![night violins](figures/night_violins.png) | ![day violins](figures/day_violins.png) |
+
+These are the five coefficients that separate the clusters most. By day, the low coefficients such as
+zH2 matter a lot because bird vocalisations make frequency differences very noticeable.
+
+### Line graphs of MFCCs
+
+| Night | Day |
+|---|---|
+| ![night lines](figures/night_mfcc_lines.png) | ![day lines](figures/day_mfcc_lines.png) |
+
+Each line is the spectral shape shared by the frames of one cluster.
+
+- **Night** is the easiest to interpret. The background cluster barely moves from 0. The other cluster
+  takes extreme values on every coefficient, the signature of a repetitive, seemingly periodic sound
+  such as an insect or a frog's call.
+- **Day** has more clusters with extreme and complex shapes, most likely dominated by several birds
+  calling at once.
+
+## Are the clusters good enough for a classifier?
+
+Not yet, and checking why was the most useful part of the project. The numbers come from
+[`scripts/separation_check.py`](scripts/separation_check.py) and are saved in `results/separation.json`.
+
+| Check | Night | Day | How to read it |
 |---|---|---|---|
-| 0 | 91.8 % | 117.8 s | background: mean MFCCs all close to 0 |
-| 1 | 8.2 % | 17.5 s | extreme values on every coefficient: a repetitive, periodic call |
+| Silhouette | 0.13 | 0.23 | above about 0.5 means clearly separated groups |
+| Stability when minute 2 is clustered alone (ARI) | 0.35 | 0.88 | 1 means the same groups come back |
+| Classifier trained on minute 1, tested on minute 2 | 90 % | 94 % | the clusters are consistent, not that they are species |
 
-Most discriminative coefficients: zH3, zH6, zH5, zH11, zH8.
+- **The day clusters are stable but overlap.** The same four groups come back when the data changes, so
+  they reflect real structure. One of them (cluster 1) forms events of 60 ms to about 400 ms, the length
+  of a bird syllable, which makes it the best candidate class.
+- **The night split is weak.** Two thirds of the "call" cluster's events are single 10 ms frames, and the
+  grouping changes a lot when only half the data is used. It is consistent with a fast pulse train, but
+  the boundary with the background is fuzzy.
+- **A high classifier score here is circular.** The labels come from the same features the classifier
+  sees, so 90 % only proves the clusters are learnable. It says nothing about which animal made the sound.
 
-Day snippet (offset 42 200 s, 4 clusters, PCA 13 components):
+**So the end product of this project** is the cluster explorer: a way to listen to and inspect what a
+recorder captures, and to pull out candidate sound events quickly. To become a classifier it needs:
 
-| Cluster | Share of frames | Audio |
-|---|---|---|
-| 0 | 6.9 % | 9.6 s |
-| 1 | 8.2 % | 10.7 s |
-| 2 | 20.3 % | 27.4 s |
-| 3 | 64.6 % | 81.3 s (background) |
+1. **Events instead of frames.** Merge consecutive frames and drop single-frame blips before clustering.
+2. **A few human labels per cluster,** taken from the audio clips, to turn clusters into named classes.
+3. **Better features,** such as delta MFCCs or a learned bird-sound embedding (for example BirdNET), to separate the overlapping dawn calls.
+4. **More data:** run the pipeline over the full 24 h in sliding windows, which would also show when each sound occurs.
 
-Most discriminative coefficients: zH7, zH2, zH9, zH5, zH4.
+## Data information
 
-<details>
-<summary>All figures</summary>
+- **Dataset:** [Elephant Listening Project, Congo Soundscapes public database](https://www.elephantlisteningproject.org/congo-soundscapes-public-database/)
+- **Location:** national park in northern Congo, Gilbertiodendron forest, 25 km² recorder grid
+- **Date:** recorded on 5 November 2017, file `nn06c_20171105_000000.wav`
+- **Time:** the recording started at 20:07:47 (UTC+08:00) and lasts 24 h
+- **Audio:** 8 kHz, 16 bit, at a SWIFT gain setting of 47.5 dB
 
-| | Night | Day |
-|---|---|---|
-| PCA variance | ![](figures/night_pca_variance.png) | ![](figures/day_pca_variance.png) |
-| Dendrogram | ![](figures/night_dendrogram.png) | ![](figures/day_dendrogram.png) |
-| Mean MFCC heatmap | ![](figures/night_mfcc_heatmap.png) | ![](figures/day_mfcc_heatmap.png) |
-| Violin plots | ![](figures/night_violins.png) | ![](figures/day_violins.png) |
+The two 120 s snippets analysed here are in [`data/snippets/`](data/snippets/). See [`data/README.md`](data/README.md)
+for how they were cut and the terms of use.
 
-</details>
+---
 
-### Limitations and next steps
+## Repository guide
 
-- Two 120 s windows of one day at one recorder. The next step is to run the same pipeline over the
-  whole 24 h in sliding windows and plot cluster occupancy against time of day.
-- Clusters are spectral shapes, not species. Labelling a few clips per cluster would turn this
-  into a weakly supervised classifier.
-- MFCCs discard pitch contour; adding delta features or a learned embedding (for example BirdNET
-  or Perch) would separate overlapping bird calls better than the dawn-chorus clusters here.
+| Folder | What it holds |
+|---|---|
+| [`notebooks/`](notebooks/) | the original Colab notebook where the exploration happened (outputs stripped) |
+| [`soundscape/`](soundscape/) | the same steps as tidy, reusable code: features, clustering, audio, plots |
+| [`scripts/`](scripts/) | `reproduce.py` regenerates every figure, clip and number; `separation_check.py` runs the classifier-readiness checks |
+| [`figures/`](figures/), [`audio/`](audio/), [`results/`](results/) | the outputs used in this README |
+| `portfolio/` | metadata for my portfolio website |
 
-## Run it
+### Run it
 
 ```bash
 git clone https://github.com/JuliaAlkmimSantos/Clustering-of-Forest-Sounds
 cd Clustering-of-Forest-Sounds
-python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 
-# reproduce every figure, audio clip and number above (about 40 s on a laptop)
-python scripts/reproduce.py
+python scripts/reproduce.py         # figures, cluster audio and summaries
+python scripts/separation_check.py  # the classifier-readiness table
 
-# or run on any WAV, any window
+# any other window of the full recording, once downloaded into data/raw/
 python -m soundscape data/raw/nn06c_20171105_000000.wav --name dawn --offset 42200 --duration 120 \
     --n-clusters 4 --n-components 13 --out outputs
 ```
 
-From Python:
+Two differences from the notebook. Cluster audio is now merged into continuous segments, so it plays in
+real time. The notebook's day "listen" cell reused the night variables, and the code fixes that.
 
-```python
-from soundscape import SnippetConfig, cluster_snippet, export
+## Credits
 
-cfg = SnippetConfig(name="night", path="data/snippets/night_20171105_offset60s_120s.wav",
-                    n_components=11, n_clusters=2)
-result = cluster_snippet(cfg)
-result.labels            # cluster id per frame
-result.cluster_audio[1]  # numpy audio of cluster 1
-export(result, "figures", "audio", "results")
-```
-
-The original exploratory notebook is in `notebooks/` (outputs stripped). It expects the full
-recording in Google Drive; the package above runs on the two snippets shipped in `data/snippets/`.
-
-## Data and credits
-
-- **Recording:** Elephant Listening Project (K. Lisa Yang Center for Conservation Bioacoustics,
-  Cornell Lab of Ornithology), Congo Soundscapes public database,
-  file `nn06c_20171105_000000.wav`. See `data/README.md` for details and terms.
-- **Libraries:** librosa, scikit-learn, SciPy, pandas, matplotlib, seaborn, soundfile.
-- **Author:** Júlia Alkmim Lessa Santos. MIT license for the code; the audio excerpts remain the
-  property of the Elephant Listening Project.
+Recordings from the Elephant Listening Project, K. Lisa Yang Center for Conservation Bioacoustics,
+Cornell Lab of Ornithology. Built with librosa, scikit-learn, SciPy, pandas, matplotlib and seaborn.
+Code by Júlia Alkmim Lessa Santos under the MIT license. The audio excerpts remain the property of the
+Elephant Listening Project.

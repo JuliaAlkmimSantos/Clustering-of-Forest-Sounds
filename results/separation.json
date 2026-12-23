@@ -1,0 +1,56 @@
+[
+  {
+    "name": "night",
+    "silhouette": 0.133,
+    "davies_bouldin": 2.32,
+    "stability_ari_minute2": 0.35,
+    "learnability_minute1_to_minute2": 0.9,
+    "events": {
+      "0": {
+        "events": 511,
+        "median_ms": 30.0,
+        "p90_ms": 540.0,
+        "single_frame_share": 0.303
+      },
+      "1": {
+        "events": 511,
+        "median_ms": 10.0,
+        "p90_ms": 40.0,
+        "single_frame_share": 0.679
+      }
+    }
+  },
+  {
+    "name": "day",
+    "silhouette": 0.234,
+    "davies_bouldin": 1.45,
+    "stability_ari_minute2": 0.88,
+    "learnability_minute1_to_minute2": 0.935,
+    "events": {
+      "0": {
+        "events": 82,
+        "median_ms": 10.0,
+        "p90_ms": 177.00000000000017,
+        "single_frame_share": 0.537
+      },
+      "1": {
+        "events": 59,
+        "median_ms": 60.0,
+        "p90_ms": 386.0000000000001,
+        "single_frame_share": 0.271
+      },
+      "2": {
+        "events": 196,
+        "median_ms": 10.0,
+        "p90_ms": 120.0,
+        "single_frame_share": 0.541
+      },
+      "3": {
+        "events": 258,
+        "median_ms": 20.0,
+        "p90_ms": 1002.0000000000005,
+        "single_frame_share": 0.442
+      }
+    }
+  }
+]

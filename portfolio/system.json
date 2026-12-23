@@ -58,20 +58,53 @@
       "label": "Listen to each cluster",
       "summary": "Frames of one cluster are merged back into continuous audio so a person can hear what the algorithm grouped.",
       "code": "soundscape/audio.py:cluster_audio"
+    },
+    {
+      "id": "readiness",
+      "stage": "output",
+      "label": "Classifier-readiness check",
+      "summary": "Silhouette, stability on half the data, event lengths and a minute-1 to minute-2 classifier. Day clusters are stable; the night split is not.",
+      "code": "scripts/separation_check.py"
     }
   ],
   "edges": [
-    ["recording", "snippet"],
-    ["snippet", "stft"],
-    ["snippet", "mfcc"],
-    ["mfcc", "pca"],
-    ["pca", "cluster"],
-    ["cluster", "diagnostics"],
-    ["cluster", "listen"]
+    [
+      "recording",
+      "snippet"
+    ],
+    [
+      "snippet",
+      "stft"
+    ],
+    [
+      "snippet",
+      "mfcc"
+    ],
+    [
+      "mfcc",
+      "pca"
+    ],
+    [
+      "pca",
+      "cluster"
+    ],
+    [
+      "cluster",
+      "diagnostics"
+    ],
+    [
+      "cluster",
+      "listen"
+    ],
+    [
+      "cluster",
+      "readiness"
+    ]
   ],
   "entrypoints": {
     "cli": "python -m soundscape <wav> --name night --n-clusters 2 --n-components 11",
     "reproduce": "python scripts/reproduce.py",
-    "notebook": "notebooks/forest_sounds_clustering_colab.ipynb"
+    "notebook": "notebooks/forest_sounds_clustering_colab.ipynb",
+    "separation": "python scripts/separation_check.py"
   }
 }
