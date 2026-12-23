@@ -1,0 +1,125 @@
+{
+  "name": "day",
+  "source": "day_20171105_offset42200s_120s.wav",
+  "offset_s": 0,
+  "duration_s": 120.0,
+  "sample_rate": 8000,
+  "frames": 12001,
+  "frame_params": {
+    "n_mfcc": 13,
+    "n_fft": 256,
+    "hop_length": 80,
+    "win_length": 200
+  },
+  "pca_components": 13,
+  "variance_explained_by_kept_components": 1.0,
+  "n_clusters": 4,
+  "most_discriminative_coefficients": [
+    "zH7",
+    "zH2",
+    "zH9",
+    "zH5",
+    "zH4"
+  ],
+  "clusters": [
+    {
+      "id": 0,
+      "frames": 833,
+      "share_of_frames": 0.0694,
+      "audio_seconds": 9.56,
+      "mean_mfcc": [
+        1.545,
+        -0.013,
+        -1.778,
+        -0.181,
+        1.367,
+        1.439,
+        -1.089,
+        -1.832,
+        1.452,
+        1.325,
+        -1.296,
+        -0.301,
+        -0.187
+      ]
+    },
+    {
+      "id": 1,
+      "frames": 978,
+      "share_of_frames": 0.0815,
+      "audio_seconds": 10.66,
+      "mean_mfcc": [
+        0.962,
+        -0.265,
+        -1.084,
+        0.731,
+        1.6,
+        -1.291,
+        -1.329,
+        1.397,
+        0.909,
+        -1.589,
+        -0.588,
+        1.587,
+        0.264
+      ]
+    },
+    {
+      "id": 2,
+      "frames": 2441,
+      "share_of_frames": 0.2034,
+      "audio_seconds": 27.35,
+      "mean_mfcc": [
+        0.84,
+        -1.392,
+        1.264,
+        -0.998,
+        0.004,
+        0.192,
+        -0.263,
+        0.47,
+        -0.689,
+        0.392,
+        -0.155,
+        0.237,
+        -0.514
+      ]
+    },
+    {
+      "id": 3,
+      "frames": 7749,
+      "share_of_frames": 0.6457,
+      "audio_seconds": 81.33,
+      "mean_mfcc": [
+        -0.552,
+        0.474,
+        -0.07,
+        0.242,
+        -0.35,
+        -0.052,
+        0.368,
+        -0.127,
+        -0.054,
+        -0.065,
+        0.262,
+        -0.243,
+        0.149
+      ]
+    }
+  ],
+  "figures": {
+    "spectrogram": "figures/day_spectrogram.png",
+    "pca_clusters": "figures/day_pca_clusters.png",
+    "pca_variance": "figures/day_pca_variance.png",
+    "dendrogram": "figures/day_dendrogram.png",
+    "mfcc_heatmap": "figures/day_mfcc_heatmap.png",
+    "violins": "figures/day_violins.png",
+    "mfcc_lines": "figures/day_mfcc_lines.png"
+  },
+  "audio": {
+    "0": "audio/day_cluster0.wav",
+    "1": "audio/day_cluster1.wav",
+    "2": "audio/day_cluster2.wav",
+    "3": "audio/day_cluster3.wav"
+  }
+}

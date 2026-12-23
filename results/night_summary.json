@@ -1,0 +1,81 @@
+{
+  "name": "night",
+  "source": "night_20171105_offset60s_120s.wav",
+  "offset_s": 0,
+  "duration_s": 120.0,
+  "sample_rate": 8000,
+  "frames": 12001,
+  "frame_params": {
+    "n_mfcc": 13,
+    "n_fft": 256,
+    "hop_length": 80,
+    "win_length": 200
+  },
+  "pca_components": 11,
+  "variance_explained_by_kept_components": 0.9309,
+  "n_clusters": 2,
+  "most_discriminative_coefficients": [
+    "zH3",
+    "zH6",
+    "zH5",
+    "zH11",
+    "zH8"
+  ],
+  "clusters": [
+    {
+      "id": 0,
+      "frames": 11015,
+      "share_of_frames": 0.9178,
+      "audio_seconds": 117.78,
+      "mean_mfcc": [
+        -0.049,
+        0.059,
+        0.061,
+        -0.106,
+        0.018,
+        0.083,
+        -0.093,
+        -0.009,
+        0.076,
+        -0.061,
+        -0.005,
+        0.077,
+        -0.05
+      ]
+    },
+    {
+      "id": 1,
+      "frames": 986,
+      "share_of_frames": 0.0822,
+      "audio_seconds": 17.51,
+      "mean_mfcc": [
+        0.544,
+        -0.664,
+        -0.681,
+        1.182,
+        -0.196,
+        -0.925,
+        1.041,
+        0.105,
+        -0.853,
+        0.686,
+        0.061,
+        -0.864,
+        0.563
+      ]
+    }
+  ],
+  "figures": {
+    "spectrogram": "figures/night_spectrogram.png",
+    "pca_clusters": "figures/night_pca_clusters.png",
+    "pca_variance": "figures/night_pca_variance.png",
+    "dendrogram": "figures/night_dendrogram.png",
+    "mfcc_heatmap": "figures/night_mfcc_heatmap.png",
+    "violins": "figures/night_violins.png",
+    "mfcc_lines": "figures/night_mfcc_lines.png"
+  },
+  "audio": {
+    "0": "audio/night_cluster0.wav",
+    "1": "audio/night_cluster1.wav"
+  }
+}

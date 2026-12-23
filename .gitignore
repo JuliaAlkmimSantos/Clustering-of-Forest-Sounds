@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+.ipynb_checkpoints/
+outputs/
+# the 24 h source recording is downloaded, not committed
+data/raw/
+*.egg-info/
+dist/
+build/

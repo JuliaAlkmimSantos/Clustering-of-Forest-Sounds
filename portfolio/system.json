@@ -1,0 +1,77 @@
+{
+  "project": "clustering-of-forest-sounds",
+  "title": "How the soundscape clustering works",
+  "layout": "left-to-right",
+  "nodes": [
+    {
+      "id": "recording",
+      "stage": "data",
+      "label": "24 h forest recording",
+      "summary": "Elephant Listening Project, northern Congo, 2017-11-05. 8 kHz mono WAV.",
+      "code": "data/README.md"
+    },
+    {
+      "id": "snippet",
+      "stage": "data",
+      "label": "Cut a 120 s snippet",
+      "summary": "One nocturnal (20:08) and one diurnal (07:51) window. Any offset and length can be chosen.",
+      "code": "soundscape/features.py:load_snippet"
+    },
+    {
+      "id": "stft",
+      "stage": "processing",
+      "label": "STFT spectrogram",
+      "summary": "256-point FFT, 80-sample hop (10 ms), magnitude in dB. Used to look at the snippet before modelling it.",
+      "code": "soundscape/features.py:spectrogram_db"
+    },
+    {
+      "id": "mfcc",
+      "stage": "processing",
+      "label": "MFCC frames",
+      "summary": "13 coefficients per 25 ms frame, about 12 000 frames per snippet, each coefficient standardised to mean 0 and unit variance.",
+      "code": "soundscape/features.py:mfcc_features"
+    },
+    {
+      "id": "pca",
+      "stage": "model",
+      "label": "PCA",
+      "summary": "Keep the components that explain about 95 % of the variance (11 at night, all 13 by day).",
+      "code": "soundscape/clustering.py:reduce_and_cluster"
+    },
+    {
+      "id": "cluster",
+      "stage": "model",
+      "label": "Agglomerative clustering",
+      "summary": "Ward linkage. The dendrogram fixes the number of clusters: 2 at night, 4 by day.",
+      "code": "soundscape/clustering.py:reduce_and_cluster"
+    },
+    {
+      "id": "diagnostics",
+      "stage": "output",
+      "label": "Cluster diagnostics",
+      "summary": "Mean MFCC heatmap and curves per cluster, violin plots of the coefficients that separate the clusters most.",
+      "code": "soundscape/plots.py"
+    },
+    {
+      "id": "listen",
+      "stage": "output",
+      "label": "Listen to each cluster",
+      "summary": "Frames of one cluster are merged back into continuous audio so a person can hear what the algorithm grouped.",
+      "code": "soundscape/audio.py:cluster_audio"
+    }
+  ],
+  "edges": [
+    ["recording", "snippet"],
+    ["snippet", "stft"],
+    ["snippet", "mfcc"],
+    ["mfcc", "pca"],
+    ["pca", "cluster"],
+    ["cluster", "diagnostics"],
+    ["cluster", "listen"]
+  ],
+  "entrypoints": {
+    "cli": "python -m soundscape <wav> --name night --n-clusters 2 --n-components 11",
+    "reproduce": "python scripts/reproduce.py",
+    "notebook": "notebooks/forest_sounds_clustering_colab.ipynb"
+  }
+}

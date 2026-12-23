@@ -1,0 +1,68 @@
+{
+  "slug": "clustering-of-forest-sounds",
+  "title": "Clustering of Forest Sounds",
+  "tagline": "Hear what a rainforest recorder captures, grouped by sound shape, with no labels.",
+  "tier": "lab",
+  "year": 2025,
+  "domain": "biodiversity monitoring",
+  "status": "complete",
+  "repo": "https://github.com/JuliaAlkmimSantos/Clustering-of-Forest-Sounds",
+  "links": {
+    "colab": "https://colab.research.google.com/github/JuliaAlkmimSantos/Clustering-of-Forest-Sounds/blob/main/notebooks/forest_sounds_clustering_colab.ipynb",
+    "dataset": "https://www.elephantlisteningproject.org/congo-soundscapes-public-database/"
+  },
+  "problem": "Passive acoustic monitoring produces more audio than anyone can listen to. Before training a classifier you need to know what kinds of sound a recorder captures and how much of it is background.",
+  "approach": "Cut a snippet, describe each 25 ms frame by 13 MFCCs, reduce with PCA, cluster with Ward agglomerative clustering, then merge the frames of each cluster back into audio a person can hear.",
+  "result": "A night snippet splits into background (92 % of frames) and a periodic call (8 %); a dawn snippet splits into background (65 %) and three distinct vocalisation clusters.",
+  "limitation": "Two 120 s windows from one recorder; clusters are spectral shapes, not species.",
+  "metrics": [
+    { "label": "Frames per snippet", "value": "12 001" },
+    { "label": "Night clusters", "value": "2" },
+    { "label": "Day clusters", "value": "4" },
+    { "label": "Variance kept (night PCA)", "value": "93 %" }
+  ],
+  "explorer": {
+    "type": "audio-clusters",
+    "sets": [
+      {
+        "name": "Night, 20:08",
+        "spectrogram": "figures/night_spectrogram.png",
+        "mean_mfcc": "figures/night_mfcc_lines.png",
+        "clusters": [
+          { "id": 0, "label": "Background", "share": 0.918, "audio": "audio/night_cluster0.wav" },
+          { "id": 1, "label": "Periodic call", "share": 0.082, "audio": "audio/night_cluster1.wav" }
+        ]
+      },
+      {
+        "name": "Day, 07:51",
+        "spectrogram": "figures/day_spectrogram.png",
+        "mean_mfcc": "figures/day_mfcc_lines.png",
+        "clusters": [
+          { "id": 0, "label": "Vocalisation A", "share": 0.069, "audio": "audio/day_cluster0.wav" },
+          { "id": 1, "label": "Vocalisation B", "share": 0.082, "audio": "audio/day_cluster1.wav" },
+          { "id": 2, "label": "Vocalisation C", "share": 0.203, "audio": "audio/day_cluster2.wav" },
+          { "id": 3, "label": "Background", "share": 0.646, "audio": "audio/day_cluster3.wav" }
+        ]
+      }
+    ]
+  },
+  "figures": [
+    { "src": "figures/night_pca_clusters.png", "caption": "Night frames in the first two principal components, coloured by cluster." },
+    { "src": "figures/day_pca_clusters.png", "caption": "Day frames in the first two principal components, four clusters." },
+    { "src": "figures/night_mfcc_heatmap.png", "caption": "Mean standardised MFCC per night cluster." },
+    { "src": "figures/day_violins.png", "caption": "The five coefficients that separate the day clusters most." }
+  ],
+  "skills": [
+    { "slug": "python", "category": "Data Engineering", "how": "Packaged the notebook into a reusable module with a CLI." },
+    { "slug": "librosa", "category": "Data Engineering", "how": "STFT spectrograms and MFCC extraction at 8 kHz." },
+    { "slug": "audio-signal-processing", "category": "Remote Sensing", "how": "Frame design (25 ms window, 10 ms hop) for insect and bird sounds." },
+    { "slug": "scikit-learn", "category": "Modeling & Simulation", "how": "StandardScaler, PCA and agglomerative clustering." },
+    { "slug": "unsupervised-learning", "category": "Modeling & Simulation", "how": "Chose cluster counts from dendrograms and explained-variance curves." },
+    { "slug": "data-visualization", "category": "Visualization & Delivery", "how": "Diagnostic figures with a fixed, colour-blind-safe palette." }
+  ],
+  "next_steps": [
+    "Run the pipeline over the full 24 h in sliding windows and plot cluster occupancy by time of day.",
+    "Label a few clips per cluster to bootstrap a weakly supervised species classifier.",
+    "Compare MFCC clusters with a learned bird-sound embedding such as BirdNET or Perch."
+  ]
+}
