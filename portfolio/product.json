@@ -1,7 +1,7 @@
 {
   "slug": "clustering-of-forest-sounds",
   "title": "Clustering of Forest Sounds",
-  "tagline": "Can an algorithm pick out the animals calling in raw rainforest audio, with no labels? Clustering found both dawn bird calls and a night caller on its own.",
+  "tagline": "Can an algorithm pick out the animals calling in raw rainforest audio, with no labels? Clustering separated both dawn calls and a night caller.",
   "tier": "lab",
   "year": 2025,
   "domain": "biodiversity monitoring",
@@ -13,7 +13,7 @@
   },
   "problem": "Passive acoustic monitoring produces more audio than anyone can listen to. Before training a classifier you need to know what kinds of sound a recorder captures and how much of it is background.",
   "approach": "Cut a snippet, describe each 25 ms frame by 13 MFCCs, reduce with PCA, cluster with Ward agglomerative clustering, then merge the frames of each cluster back into audio a person can hear.",
-  "result": "At dawn, clustering isolated both bird calls without labels: one cluster holds 85 % of a 3.2 kHz call, two others split a descending 1.4 to 1 kHz call; both repeat every 13 to 16 s. At night, the minor cluster is a second caller near 1.7 kHz that starts at 1:30 and pulses every 30 ms over a constant 2 to 2.8 kHz insect chorus. BirdNET suggests the low call is a Red-billed Dwarf Hornbill (4 of 5 calls, confidence up to 0.81, to confirm by ear) and names neither the high call nor the night caller: the 8 kHz recording cuts everything above 4 kHz, and the night caller is most likely an insect or frog.",
+  "result": "At dawn, clustering separated the two repeating calls without labels: one cluster holds 85 % of the loudest frames of a 3 to 3.6 kHz call, two others split a descending 1.4 to 1 kHz call; they repeat about every 13 s and 16 s. At night, the minor cluster is a second caller near 1.7 kHz that starts at 1:30 and pulses every 30 ms over a constant 2 to 2.8 kHz insect chorus. BirdNET suggests the low call is a Red-billed Dwarf Hornbill (4 of 5 calls, confidence up to 0.81, to confirm by ear) and names neither the high call nor the night caller: the 8 kHz recording cuts everything above 4 kHz, and the night caller is most likely an insect or frog.",
   "limitation": "Two 120 s windows from one recorder. Clusters are spectral shapes, not species; the night split is unstable (ARI 0.35).",
   "metrics": [
     {

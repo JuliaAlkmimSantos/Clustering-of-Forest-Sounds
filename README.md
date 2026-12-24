@@ -10,10 +10,10 @@ groups against what is actually visible and audible in the recording.
 
 ## What I found
 
-1. **At dawn, clustering found both bird calls on its own.** One cluster holds 85 % of the loudest
-   frames of a high call near 3.2 kHz. Two other clusters split a descending low call into its upper
-   and lower halves. Both calls repeat every 13 to 16 seconds, and the low call joins at 0:45, which
-   looks like two birds answering each other.
+1. **At dawn, clustering separated the two repeating calls without labels.** One cluster holds 85 %
+   of the loudest frames in the 3 to 3.6 kHz band, where a high call sits. Two others split a low call
+   that descends from 1.4 to 1 kHz into its upper and lower halves. The high call repeats about every
+   13 s. The low call first appears at 0:45 and repeats about every 16 s.
 2. **At night, the "call" cluster is a second caller that switches on at 1:30.** Over a constant
    insect chorus at 2 to 2.8 kHz, a sound near 1.7 kHz rises by about 10 dB in the last 30 seconds
    and pulses about every 30 ms. That is a fast trill, consistent with an insect or a frog.
