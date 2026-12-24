@@ -11,6 +11,7 @@
     "hop_length": 80,
     "win_length": 200
   },
+  "context_frames": 0,
   "pca_components": 13,
   "variance_explained_by_kept_components": 1.0,
   "n_clusters": 4,

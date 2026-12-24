@@ -1,0 +1,74 @@
+[
+  {
+    "snippet": "night",
+    "method": "Notebook method (MFCC, Ward)",
+    "silhouette": 0.13,
+    "stability_ari": 0.35,
+    "capture_1.7 kHz caller": 0.702,
+    "capturing_cluster_size_1.7 kHz caller": 0.082
+  },
+  {
+    "snippet": "night",
+    "method": "Add delta MFCCs",
+    "silhouette": 0.06,
+    "stability_ari": 0.37,
+    "capture_1.7 kHz caller": 0.887,
+    "capturing_cluster_size_1.7 kHz caller": 0.151
+  },
+  {
+    "snippet": "night",
+    "method": "Add 100 ms context",
+    "silhouette": 0.29,
+    "stability_ari": 0.8,
+    "capture_1.7 kHz caller": 0.985,
+    "capturing_cluster_size_1.7 kHz caller": 0.154
+  },
+  {
+    "snippet": "night",
+    "method": "K-means instead of Ward",
+    "silhouette": 0.11,
+    "stability_ari": 0.55,
+    "capture_1.7 kHz caller": 1.0,
+    "capturing_cluster_size_1.7 kHz caller": 0.3
+  },
+  {
+    "snippet": "day",
+    "method": "Notebook method (MFCC, Ward)",
+    "silhouette": 0.23,
+    "stability_ari": 0.88,
+    "capture_high call": 0.855,
+    "capturing_cluster_size_high call": 0.203,
+    "capture_low call": 0.635,
+    "capturing_cluster_size_low call": 0.081
+  },
+  {
+    "snippet": "day",
+    "method": "Add delta MFCCs",
+    "silhouette": 0.12,
+    "stability_ari": 0.84,
+    "capture_high call": 0.85,
+    "capturing_cluster_size_high call": 0.192,
+    "capture_low call": 0.598,
+    "capturing_cluster_size_low call": 0.079
+  },
+  {
+    "snippet": "day",
+    "method": "Add 100 ms context",
+    "silhouette": 0.44,
+    "stability_ari": 0.84,
+    "capture_high call": 0.852,
+    "capturing_cluster_size_high call": 0.145,
+    "capture_low call": 0.76,
+    "capturing_cluster_size_low call": 0.107
+  },
+  {
+    "snippet": "day",
+    "method": "K-means instead of Ward",
+    "silhouette": 0.25,
+    "stability_ari": 0.98,
+    "capture_high call": 0.885,
+    "capturing_cluster_size_high call": 0.202,
+    "capture_low call": 0.748,
+    "capturing_cluster_size_low call": 0.09
+  }
+]

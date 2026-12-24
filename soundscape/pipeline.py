@@ -24,6 +24,7 @@ class SnippetConfig:
     hop_length: int = features.HOP_LENGTH
     win_length: int = features.WIN_LENGTH
     top_coefficients: int = 5
+    context_frames: int = 0  # 0 = original notebook; 10 = 100 ms of context per frame
 
 
 @dataclass
@@ -66,6 +67,7 @@ class ClusterResult:
                 "hop_length": self.config.hop_length,
                 "win_length": self.config.win_length,
             },
+            "context_frames": self.config.context_frames,
             "pca_components": self.config.n_components,
             "variance_explained_by_kept_components": round(float(self.cumulative_variance[self.config.n_components - 1]), 4),
             "n_clusters": self.config.n_clusters,
@@ -77,7 +79,8 @@ class ClusterResult:
 def cluster_snippet(cfg: SnippetConfig) -> ClusterResult:
     y, sr = features.load_snippet(cfg.path, offset=cfg.offset, duration=cfg.duration)
     X, _, _ = features.mfcc_features(
-        y, sr, n_mfcc=cfg.n_mfcc, n_fft=cfg.n_fft, hop_length=cfg.hop_length, win_length=cfg.win_length
+        y, sr, n_mfcc=cfg.n_mfcc, n_fft=cfg.n_fft, hop_length=cfg.hop_length, win_length=cfg.win_length,
+        context_frames=cfg.context_frames,
     )
     X_reduced, labels, _ = clustering.reduce_and_cluster(X, cfg.n_components, cfg.n_clusters)
     result = ClusterResult(

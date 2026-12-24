@@ -163,3 +163,76 @@ def plot_mean_lines(means: np.ndarray, title: str):
     ax.set_ylabel("Mean standardised value")
     ax.legend(loc="upper right")
     return fig
+
+
+def plot_timeline(S_db: np.ndarray, sr: int, hop_length: int, strips: dict, names: dict, title: str,
+                  fmax: float | None = None):
+    """Spectrogram on top, one row per cluster underneath, sharing the time axis.
+
+    ``strips`` maps a strip title (e.g. "Clusters") to a label array; ``names`` maps a
+    cluster id to a short description used as the row label.
+    """
+    n_rows = sum(len(np.unique(l)) for l in strips.values())
+    fig = plt.figure(figsize=(11, 4 + 0.32 * n_rows + 0.3 * len(strips)))
+    heights = [4] + [0.32 * len(np.unique(l)) + 0.15 for l in strips.values()]
+    gs = fig.add_gridspec(len(heights), 1, height_ratios=heights, hspace=0.12)
+    ax0 = fig.add_subplot(gs[0])
+    ax0.grid(False)
+    librosa.display.specshow(S_db, sr=sr, hop_length=hop_length, x_axis="time", y_axis="hz",
+                             cmap=SEQUENTIAL, ax=ax0)
+    if fmax:
+        ax0.set_ylim(0, fmax)
+    ax0.set_title(title)
+    ax0.set_xlabel("")
+    ax0.set_ylabel("Frequency (Hz)")
+    ax0.tick_params(labelbottom=False)
+    t_end = S_db.shape[1] * hop_length / sr
+    for i, (strip_title, labels) in enumerate(strips.items(), start=1):
+        ax = fig.add_subplot(gs[i], sharex=ax0)
+        ax.grid(False)
+        t = np.arange(len(labels)) * hop_length / sr
+        clusters = list(np.unique(labels))
+        for row, c in enumerate(clusters):
+            m = labels == c
+            ax.vlines(t[m], row + 0.1, row + 0.9, color=cluster_color(int(c)), linewidth=0.6)
+        ax.set_yticks([r + 0.5 for r in range(len(clusters))])
+        ax.set_yticklabels([f"{c}: {names.get(int(c), '')}" if strip_title == "Clusters" else
+                            names.get((strip_title, int(c)), f"cluster {c}") for c in clusters], fontsize=8.5)
+        ax.set_ylim(0, len(clusters))
+        ax.set_xlim(0, t_end)
+        ax.invert_yaxis()
+        ax.spines["left"].set_visible(False)
+        ax.tick_params(axis="y", length=0)
+        if len(strips) > 1:
+            ax.set_ylabel(strip_title, rotation=0, ha="right", va="center", fontsize=9, color=INK)
+        last = i == len(strips)
+        ax.tick_params(labelbottom=last)
+        if last:
+            ax.set_xlabel("Time (s)")
+            ticks = np.arange(0, t_end + 1, 15)
+            ax.set_xticks(ticks)
+            ax.set_xticklabels([f"{int(x // 60)}:{int(x % 60):02d}" for x in ticks])
+    return fig
+
+
+def plot_cluster_spectra(freqs: np.ndarray, excess: np.ndarray, names: dict, title: str,
+                         bands: list | None = None):
+    """Each cluster's mean spectrum relative to the snippet average, in Hz.
+
+    ``bands`` is a list of (lo, hi, label) frequency ranges to shade, e.g. the calls seen
+    in the spectrogram.
+    """
+    fig, ax = plt.subplots(figsize=(10, 4.8))
+    for lo, hi, label in bands or []:
+        ax.axvspan(lo, hi, color="#efefef", zorder=0)
+        ax.text((lo + hi) / 2, 0.98, label, transform=ax.get_xaxis_transform(), ha="center", va="top",
+                fontsize=8.5, color=INK_2)
+    ax.axhline(0, color=AXIS, linewidth=1)
+    for k, vec in enumerate(excess):
+        ax.plot(freqs, vec, color=cluster_color(k), linewidth=2, label=f"{k}: {names.get(k, '')}")
+    ax.set_xlim(0, freqs[-1])
+    ax.set_title(title)
+    ax.set_xlabel("Frequency (Hz)")
+    ax.set_ylabel("dB above the snippet's average")
+    ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.14), ncol=2, fontsize=9)
+    return fig

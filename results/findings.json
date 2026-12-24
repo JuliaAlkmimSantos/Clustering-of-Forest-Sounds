@@ -1,0 +1,160 @@
+{
+  "night": {
+    "snippet": "night",
+    "cluster_names": {
+      "0": "insect chorus (background)",
+      "1": "1.7 kHz pulsing caller"
+    },
+    "share_of_frames": {
+      "0": 0.918,
+      "1": 0.082
+    },
+    "peak_frequency_hz": {
+      "0": 3000.0,
+      "1": 1750.0
+    },
+    "caller_band_db_per_10s": [
+      -2.9,
+      -4.0,
+      -3.5,
+      -3.2,
+      -3.1,
+      -3.1,
+      -3.2,
+      -2.6,
+      -1.5,
+      3.6,
+      4.5,
+      6.4
+    ],
+    "caller_pulse_period_ms_after_90s": 30.0,
+    "caller_pulse_autocorrelation": 0.75,
+    "caller_cluster_share_per_10s": {
+      "notebook_method": [
+        0.01,
+        0.01,
+        0.01,
+        0.02,
+        0.01,
+        0.01,
+        0.01,
+        0.01,
+        0.03,
+        0.17,
+        0.23,
+        0.47
+      ],
+      "with_100ms_context": [
+        0.0,
+        0.0,
+        0.0,
+        0.01,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.02,
+        0.52,
+        0.56,
+        0.74
+      ]
+    }
+  },
+  "day": {
+    "snippet": "day",
+    "cluster_names": {
+      "0": "low call, lower end + 2 kHz lead note",
+      "1": "low call, upper part",
+      "2": "high call",
+      "3": "background"
+    },
+    "share_of_frames": {
+      "0": 0.069,
+      "1": 0.081,
+      "2": 0.203,
+      "3": 0.646
+    },
+    "peak_frequency_hz": {
+      "0": 1062.5,
+      "1": 1312.5,
+      "2": 3218.75,
+      "3": 781.25
+    },
+    "loud_frames_captured": {
+      "high call": {
+        "0": 0.0,
+        "1": 0.145,
+        "2": 0.855,
+        "3": 0.0
+      },
+      "low call": {
+        "0": 0.365,
+        "1": 0.635,
+        "2": 0.0,
+        "3": 0.0
+      }
+    },
+    "high_call_bursts_s": [
+      [
+        9.48,
+        13.08
+      ],
+      [
+        18.32,
+        23.13
+      ],
+      [
+        25.62,
+        35.78
+      ],
+      [
+        40.51,
+        46.1
+      ],
+      [
+        55.24,
+        60.39
+      ],
+      [
+        65.16,
+        72.43
+      ],
+      [
+        82.74,
+        86.23
+      ],
+      [
+        96.04,
+        106.11
+      ],
+      [
+        109.08,
+        111.29
+      ]
+    ],
+    "high_call_interval_s": 13.2,
+    "low_call_bursts_s": [
+      [
+        45.73,
+        48.44
+      ],
+      [
+        60.84,
+        62.94
+      ],
+      [
+        77.54,
+        79.96
+      ],
+      [
+        92.44,
+        94.36
+      ],
+      [
+        110.07,
+        112.24
+      ]
+    ],
+    "low_call_interval_s": 15.9
+  }
+}

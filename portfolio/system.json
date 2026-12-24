@@ -28,7 +28,7 @@
       "id": "mfcc",
       "stage": "processing",
       "label": "MFCC frames",
-      "summary": "13 coefficients per 25 ms frame, about 12 000 frames per snippet, each coefficient standardised to mean 0 and unit variance.",
+      "summary": "13 coefficients per 25 ms frame, about 12 000 frames per snippet, each coefficient standardised to mean 0 and unit variance. Optionally averaged over 100 ms of neighbouring frames, the change that improved the clusters most.",
       "code": "soundscape/features.py:mfcc_features"
     },
     {
@@ -65,6 +65,20 @@
       "label": "Classifier-readiness check",
       "summary": "Silhouette, stability on half the data, event lengths and a minute-1 to minute-2 classifier. Day clusters are stable; the night split is not.",
       "code": "scripts/separation_check.py"
+    },
+    {
+      "id": "interpret",
+      "stage": "output",
+      "label": "Back to Hz and seconds",
+      "summary": "Each cluster's mean spectrum in Hz and its timeline over the spectrogram, to match clusters to the calls a listener can see and hear.",
+      "code": "soundscape/interpret.py, scripts/findings.py"
+    },
+    {
+      "id": "compare",
+      "stage": "output",
+      "label": "Method comparison",
+      "summary": "Notebook method against delta MFCCs, 100 ms context and k-means, scored on separation, stability and call capture.",
+      "code": "scripts/compare_methods.py"
     }
   ],
   "edges": [
@@ -99,12 +113,22 @@
     [
       "cluster",
       "readiness"
+    ],
+    [
+      "cluster",
+      "interpret"
+    ],
+    [
+      "cluster",
+      "compare"
     ]
   ],
   "entrypoints": {
     "cli": "python -m soundscape <wav> --name night --n-clusters 2 --n-components 11",
     "reproduce": "python scripts/reproduce.py",
     "notebook": "notebooks/forest_sounds_clustering_colab.ipynb",
-    "separation": "python scripts/separation_check.py"
+    "separation": "python scripts/separation_check.py",
+    "findings": "python scripts/findings.py",
+    "compare": "python scripts/compare_methods.py"
   }
 }

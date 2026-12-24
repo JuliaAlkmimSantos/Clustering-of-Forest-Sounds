@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import numpy as np
 import librosa
+from scipy.ndimage import uniform_filter1d
 from sklearn.preprocessing import StandardScaler
 
 N_FFT = 256
@@ -35,8 +36,13 @@ def mfcc_features(
     n_fft: int = N_FFT,
     hop_length: int = HOP_LENGTH,
     win_length: int = WIN_LENGTH,
+    context_frames: int = 0,
 ):
     """MFCCs per frame, standardised so every coefficient has mean 0 and unit variance.
+
+    ``context_frames`` > 1 averages each frame with its neighbours (10 frames = 100 ms)
+    before standardising, so a frame is described by the sound around it rather than
+    one 25 ms slice. 0 reproduces the original notebook.
 
     Returns ``(X, mfcc, scaler)`` where ``X`` has shape (frames, n_mfcc) and
     ``mfcc`` is librosa's raw (n_mfcc, frames) matrix.
@@ -44,6 +50,9 @@ def mfcc_features(
     mfcc = librosa.feature.mfcc(
         y=y, sr=sr, n_mfcc=n_mfcc, n_fft=n_fft, hop_length=hop_length, win_length=win_length
     )
+    frames = mfcc.T
+    if context_frames > 1:
+        frames = uniform_filter1d(frames, size=context_frames, axis=0)
     scaler = StandardScaler()
-    X = scaler.fit_transform(mfcc.T)
+    X = scaler.fit_transform(frames)
     return X, mfcc, scaler

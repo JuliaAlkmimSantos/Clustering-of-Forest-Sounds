@@ -12,6 +12,7 @@
       "hop_length": 80,
       "win_length": 200
     },
+    "context_frames": 0,
     "pca_components": 11,
     "variance_explained_by_kept_components": 0.9309,
     "n_clusters": 2,
@@ -93,6 +94,7 @@
       "hop_length": 80,
       "win_length": 200
     },
+    "context_frames": 0,
     "pca_components": 13,
     "variance_explained_by_kept_components": 1.0,
     "n_clusters": 4,
