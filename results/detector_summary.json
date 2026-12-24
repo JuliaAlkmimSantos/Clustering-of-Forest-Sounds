@@ -1,0 +1,39 @@
+{
+  "holdout": {
+    "night chorus": {
+      "test_frames": 4729,
+      "recall": 0.963,
+      "rejected_as_other": 0.03
+    },
+    "night caller": {
+      "test_frames": 1271,
+      "recall": 0.605,
+      "rejected_as_other": 0.296,
+      "precision": 0.958
+    },
+    "dawn background": {
+      "test_frames": 3756,
+      "recall": 0.981,
+      "rejected_as_other": 0.011
+    },
+    "high call": {
+      "test_frames": 1255,
+      "recall": 0.915,
+      "rejected_as_other": 0.046,
+      "precision": 0.99
+    },
+    "low call": {
+      "test_frames": 989,
+      "recall": 0.68,
+      "rejected_as_other": 0.303,
+      "precision": 0.967
+    }
+  },
+  "total_events": {
+    "night caller": 876,
+    "high call": 3022,
+    "low call": 99
+  },
+  "recording_hours": 23.98,
+  "start_local": "2017-11-05T20:07:47"
+}

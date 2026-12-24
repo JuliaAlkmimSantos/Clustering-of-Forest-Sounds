@@ -139,12 +139,12 @@
     }
   ],
   "next_steps": [
-    "Label each cluster by ear to build a training set.",
-    "Cluster whole call events instead of 25 ms frames.",
-    "Run over the full 24 h to map when each caller is active.",
-    "Confirm BirdNET's hornbill suggestion by ear; try a model built for low-sample-rate audio or for frogs and insects on the other two calls."
+    "Confirm the hornbill suggestion by ear on xeno-canto.",
+    "Finish the listening check of sampled 24 h detections and report calls per hour with measured precision.",
+    "Measure the loudness limit by fading a clean call into background.",
+    "Cluster whole call events instead of 25 ms frames."
   ],
   "framing": "exploration with a product outcome",
-  "end_product": "Unsupervised clustering finds distinct, repeating calls when they stand apart in frequency. It finds sounds, not species. A pretrained bird model can suggest a first label for calls inside the recording's frequency range, as for the hornbill; the rest need labels by ear.",
+  "end_product": "Clustering separated the background (65 % of dawn, 92 % of night) from each repeating call without labels, and the low dawn call carries a species suggestion from BirdNET: a starting point for classifier data. It separates kinds of sound, not species; naming them still needs a listener.",
   "lesson": "Giving each 25 ms frame 100 ms of context doubled cluster separation (silhouette 0.23 to 0.44 at dawn) and made the night result stable (ARI 0.35 to 0.80); delta MFCCs made it worse."
 }
