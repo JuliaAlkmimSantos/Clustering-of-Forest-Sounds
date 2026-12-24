@@ -1,5 +1,9 @@
 {
   "night": {
+    "pc1_pc2_variance": {
+      "notebook_method": 0.237,
+      "with_100ms_context": 0.446
+    },
     "snippet": "night",
     "cluster_names": {
       "0": "insect chorus (background)",
@@ -61,6 +65,45 @@
     }
   },
   "day": {
+    "tree_splits": {
+      "2": [
+        [
+          3
+        ],
+        [
+          0,
+          1,
+          2
+        ]
+      ],
+      "3": [
+        [
+          3
+        ],
+        [
+          2
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "4": [
+        [
+          3
+        ],
+        [
+          2
+        ],
+        [
+          1
+        ],
+        [
+          0
+        ]
+      ]
+    },
+    "pc1_pc2_variance": 0.401,
     "snippet": "day",
     "cluster_names": {
       "0": "low call, lower end + 2 kHz lead note",

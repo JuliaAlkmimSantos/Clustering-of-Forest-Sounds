@@ -36,13 +36,13 @@ It finds *sounds*, not *species*: turning these clusters into a classifier needs
 
 ## The evidence
 
-### Dawn: the clusters line up with the calls
+### Finding 1. At dawn, the clusters line up with the calls
 
 ![Dawn spectrogram with the time each cluster occurs](figures/day_timeline.png)
 
-The spectrogram shows two calls. A burst near 3.2 kHz trails down to 2.5 kHz roughly every 15
-seconds. From 0:45, a note descends from about 1.4 to 1 kHz, preceded by a short note near 2 kHz.
-The coloured rows underneath show when each cluster occurs: cluster 2 sits under every high call, and
+The spectrogram shows two calls. A burst near 3.2 kHz trails down to 2.5 kHz every 13 to 16 seconds.
+From 0:45, a note descends from about 1.4 to 1 kHz, preceded by a short note near 2 kHz. The
+coloured rows underneath show when each cluster occurs: cluster 2 sits under every high call, and
 clusters 1 and 0 sit under every low call.
 
 ![Mean spectrum of each dawn cluster in Hz](figures/day_cluster_spectra.png)
@@ -56,7 +56,25 @@ call. Cluster 0 peaks at 1.06 kHz, the end of the low call, and at 2 kHz, the le
 | High call, 3 to 3.6 kHz | 85 % | 2 | about 13 s (median) |
 | Low call, 1 to 1.5 kHz | 64 % and 36 % | 1 (upper part) and 0 (lower end) | about 16 s (median), from 0:45 |
 
-### Night: a caller arrives on top of the chorus
+**The cluster tree is a hierarchy of sounds.**
+
+![Dawn dendrogram with the cuts at 2, 3 and 4 groups](figures/day_dendrogram_story.png)
+
+Reading the dendrogram from the top down, each cut splits the sound in a meaningful way. Two groups
+separate the background from every call. Three groups separate the high call from the low call. Only
+at four groups does the low call split into its upper and lower halves, and those two halves are the
+last to separate. So the two low-call clusters are one call, which the algorithm treats as two
+because its pitch sweeps from 1.4 to 1 kHz.
+
+**In feature space, the background and the high call occupy their own regions.**
+
+![Dawn frames on the first two principal components](figures/day_pca_story.png)
+
+The background (yellow) and the high call (green) form compact, separate clouds. The two halves of the
+low call sit next to each other, overlapping, as the tree suggests. This view holds only 40 % of the
+variance, so some of the overlap here is resolved in the full 13 dimensions the clustering uses.
+
+### Finding 2. At night, a caller arrives on top of the chorus
 
 ![Night spectrogram with the time each cluster occurs, two methods](figures/night_timeline.png)
 
@@ -71,9 +89,13 @@ The caller cluster is 12 dB louder than average at 1.75 kHz and nowhere else. Th
 rises from about −3 dB to +6 dB in the last 30 seconds. Its energy repeats every 30 ms (autocorrelation
 0.75), which is why my first reading of this cluster was a "pulsating call".
 
-## What worked and what didn't
+### Finding 3. Giving each frame 100 ms of context is what worked
 
-I compared the notebook method with three changes. The numbers come from
+![Night frames on the first two principal components, without and with context](figures/night_pca_context.png)
+
+With the notebook method, the night caller is a thin fringe on the edge of the chorus cloud. With
+100 ms of context, it pulls away into its own cloud, and the first two components explain 45 % of the
+variance instead of 24 %. I compared this change with two others; the numbers come from
 [`scripts/compare_methods.py`](scripts/compare_methods.py).
 
 | Method | Separation, night / dawn | Stability, night / dawn | Night caller captured (cluster size) | Dawn low call captured |
@@ -94,21 +116,30 @@ single non-background cluster; the cluster's size shows whether it is specific o
 - **K-means is more stable on dawn but less specific at night.** It catches the night caller only by
   putting 30 % of all frames in its cluster.
 
-### Is it ready for a classifier?
+## Is it ready for a classifier?
 
 Not yet. Even with context, dawn separation (0.44) is below the 0.5 that would mean clearly separated
-groups, and one call is split across two clusters. A classifier trained on these clusters would
-reproduce them with over 90 % accuracy, but that is circular: the labels come from the same features.
-See [`scripts/separation_check.py`](scripts/separation_check.py).
+groups, and one call is split across two clusters. At night, the frames themselves overlap:
+
+![Night: the five MFCC coefficients that separate the clusters most](figures/night_violins.png)
+
+On every one of the five most useful coefficients, the caller's median sits about one standard
+deviation from the background's, but most of the two distributions still overlap. A frame-by-frame
+classifier would confuse them often.
+
+A classifier trained on these clusters would reproduce them with over 90 % accuracy, but that is
+circular: the labels come from the same features. See
+[`scripts/separation_check.py`](scripts/separation_check.py).
 
 ## Next steps
 
 1. **Label by ear.** Listen to the clips in [`audio/`](audio/) and name each cluster. A few labels
    per cluster turn this into a training set for a real classifier.
 2. **Work on events, not frames.** Merge consecutive frames into calls before clustering, so one call
-   becomes one sample.
-3. **Run the whole 24 h.** Sliding windows over the full recording would show when each caller is
-   active, such as when the dawn chorus starts and when the insects take over.
+   becomes one sample. The split low call would become one sample.
+3. **Turn the clusters into a call detector.** Train a model on the cluster labels and run it over the
+   full 24 h recording to count each call per hour: when the dawn chorus starts and when the insects
+   take over.
 4. **Compare with a learned bird-sound model** such as BirdNET, to see whether it separates the dawn
    calls better than MFCCs.
 
@@ -128,34 +159,26 @@ See [`scripts/separation_check.py`](scripts/separation_check.py).
 7. **Identify key features.** Use violin plots of the coefficients that differ most between clusters.
 8. **Interpret results.** Listen to each cluster and separate background noise from biological signals.
 
-### PCA clusters
-
-| Night: 2 clusters | Day: 4 clusters |
-|---|---|
-| ![night clusters](figures/night_pca_clusters.png) | ![day clusters](figures/day_pca_clusters.png) |
-
-### Dendrograms
-
-The largest jumps in merge distance suggest 2 clusters at night and 4 by day.
+### Choosing the number of PCA components
 
 | Night | Day |
 |---|---|
-| ![night dendrogram](figures/night_dendrogram.png) | ![day dendrogram](figures/day_dendrogram.png) |
+| ![night variance](figures/night_pca_variance.png) | ![day variance](figures/day_pca_variance.png) |
+
+### Choosing the number of clusters at night
+
+The largest jump in merge distance suggests 2 clusters.
+
+![night dendrogram](figures/night_dendrogram.png)
 
 ### Heatmaps of mean MFCC per cluster
+
+Each row is a cluster's average MFCC vector; strong red or blue marks a distinctive spectral shape.
+The Hz spectra in the evidence section show the same information in frequencies.
 
 | Night | Day |
 |---|---|
 | ![night heatmap](figures/night_mfcc_heatmap.png) | ![day heatmap](figures/day_mfcc_heatmap.png) |
-
-### Violin distributions
-
-The five coefficients that separate the clusters most. By day the low coefficients such as zH2 matter
-because bird calls make frequency differences very noticeable.
-
-| Night | Day |
-|---|---|
-| ![night violins](figures/night_violins.png) | ![day violins](figures/day_violins.png) |
 
 ### Line graphs of mean MFCCs
 
@@ -166,11 +189,12 @@ coefficient, the signature of a repetitive sound. By day the clusters have more 
 |---|---|
 | ![night lines](figures/night_mfcc_lines.png) | ![day lines](figures/day_mfcc_lines.png) |
 
-### PCA variance
+### Day violin distributions
 
-| Night | Day |
-|---|---|
-| ![night variance](figures/night_pca_variance.png) | ![day variance](figures/day_pca_variance.png) |
+By day the low coefficients such as zH2 matter because bird calls make frequency differences very
+noticeable.
+
+![day violins](figures/day_violins.png)
 
 </details>
 
@@ -203,7 +227,7 @@ cd Clustering-of-Forest-Sounds
 pip install -r requirements.txt
 
 python scripts/reproduce.py         # clusters, cluster audio and the method-detail figures
-python scripts/findings.py          # the evidence: timelines, spectra in Hz, call capture and rhythm
+python scripts/findings.py          # the evidence: timelines, spectra in Hz, dendrogram, PCA views, call capture
 python scripts/compare_methods.py   # the "what worked" table
 python scripts/separation_check.py  # the classifier-readiness checks
 ```

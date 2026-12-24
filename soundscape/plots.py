@@ -236,3 +236,49 @@ def plot_cluster_spectra(freqs: np.ndarray, excess: np.ndarray, names: dict, tit
     ax.set_ylabel("dB above the snippet's average")
     ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.14), ncol=2, fontsize=9)
     return fig
+
+
+def plot_pca_named(ax, X_reduced: np.ndarray, labels: np.ndarray, names: dict, var_ratio, title: str,
+                   color_of=None, legend_loc: str = "upper right"):
+    """PCA scatter on a given axis, clusters named in the legend, axes labelled with variance explained."""
+    color_of = color_of or cluster_color
+    for k in np.unique(labels):
+        m = labels == k
+        ax.scatter(X_reduced[m, 0], X_reduced[m, 1], s=10, alpha=0.5, color=color_of(int(k)),
+                   marker=MARKERS[int(k) % len(MARKERS)], edgecolors="none",
+                   label=f"{names.get(int(k), f'cluster {k}')} ({m.mean():.0%})")
+    ax.set_title(title)
+    ax.set_xlabel(f"PC1 ({var_ratio[0]:.0%} of variance)")
+    ax.set_ylabel(f"PC2 ({var_ratio[1]:.0%} of variance)")
+    if legend_loc == "below":
+        ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.13), ncol=2, markerscale=2.2, fontsize=8.5)
+    else:
+        ax.legend(loc=legend_loc, markerscale=2.2, fontsize=8.5)
+
+
+def plot_dendrogram_story(Z: np.ndarray, labels: np.ndarray, cuts: list, title: str, p: int = 5):
+    """Truncated dendrogram with links coloured by cluster and the cuts that produce 2, 3, 4 ... groups.
+
+    ``labels`` are the cluster labels of the original observations (same order as the linkage input).
+    ``cuts`` is a list of (n_groups, text) annotations, e.g. (2, "background | calls").
+    A link is coloured with its cluster's colour when every frame below it is in one cluster, else grey.
+    """
+    n = len(labels)
+    node = np.empty(2 * n - 1, dtype=int)
+    node[:n] = labels
+    for i, (a, b, *_rest) in enumerate(Z):
+        a, b = int(a), int(b)
+        node[n + i] = node[a] if node[a] == node[b] else -1
+    fig, ax = plt.subplots(figsize=(11, 5.2))
+    ax.grid(False)
+    dendrogram(Z, truncate_mode="level", p=p, ax=ax, no_labels=True,
+               link_color_func=lambda i: cluster_color(node[i]) if node[i] >= 0 else INK_2)
+    heights = Z[:, 2]
+    for k, text in cuts:
+        y = (heights[-(k - 1)] + heights[-k]) / 2  # between the merges that leave k and k-1 groups
+        ax.axhline(y, color=AXIS, linestyle="--", linewidth=1)
+        ax.text(ax.get_xlim()[1], y, f"  {k} groups: {text}", va="center", ha="left", fontsize=9, color=INK)
+    ax.set_title(title)
+    ax.set_ylabel("Ward merge distance")
+    ax.set_xlabel("Frames, merged bottom-up (truncated); colour = cluster")
+    return fig

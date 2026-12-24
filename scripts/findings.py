@@ -14,12 +14,13 @@ from pathlib import Path
 
 import numpy as np
 import matplotlib.pyplot as plt
+from sklearn.decomposition import PCA
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "scripts"))
 
-from soundscape import cluster_snippet, features, interpret, plots  # noqa: E402
+from soundscape import cluster_snippet, clustering, features, interpret, plots  # noqa: E402
 from reproduce import CONFIGS  # noqa: E402
 
 # Frequency bands of the sounds visible in the spectrograms (Hz).
@@ -65,7 +66,29 @@ def day(cfg) -> dict:
                                      bands=[(*DAY_BANDS["low call"], "low call"), (*DAY_BANDS["high call"], "high call")])
     fig.savefig(ROOT / "figures/day_cluster_spectra.png", bbox_inches="tight")
     plt.close(fig)
+
+    Z = clustering.linkage_matrix(r.X_reduced)
+    fig = plots.plot_dendrogram_story(
+        Z, r.labels,
+        [(2, "background | all calls"), (3, "high call | low call"), (4, "low call splits into two halves")],
+        "Dawn: the cluster tree is a hierarchy of sounds")
+    fig.savefig(ROOT / "figures/day_dendrogram_story.png", bbox_inches="tight")
+    plt.close(fig)
+    split_order = {}
+    from scipy.cluster.hierarchy import fcluster
+    for k in (2, 3, 4):
+        cut = fcluster(Z, k, "maxclust")
+        split_order[k] = [sorted(int(x) for x in np.unique(r.labels[cut == g])) for g in np.unique(cut)]
+
+    var = PCA().fit(r.X).explained_variance_ratio_
+    fig, ax = plt.subplots(figsize=(7.5, 6))
+    plots.plot_pca_named(ax, r.X_reduced, r.labels, DAY_NAMES, var,
+                         "Dawn: frames on the first two principal components", legend_loc="below")
+    fig.savefig(ROOT / "figures/day_pca_story.png", bbox_inches="tight")
+    plt.close(fig)
     return {
+        "tree_splits": split_order,
+        "pc1_pc2_variance": round(float(var[:2].sum()), 3),
         "snippet": "day",
         "cluster_names": DAY_NAMES,
         "share_of_frames": {int(c): round(float(np.mean(r.labels == c)), 3) for c in np.unique(r.labels)},
@@ -102,7 +125,21 @@ def night(cfg) -> dict:
                                             (*NIGHT_BANDS["insect chorus"], "insect chorus")])
     fig.savefig(ROOT / "figures/night_cluster_spectra.png", bbox_inches="tight")
     plt.close(fig)
+
+    var_base = PCA().fit(r.X).explained_variance_ratio_
+    var_ctx = PCA().fit(r_ctx.X).explained_variance_ratio_
+    two = {0: "background", 1: "pulsing caller"}
+    fig, axes = plt.subplots(1, 2, figsize=(13, 5.5))
+    plots.plot_pca_named(axes[0], r.X_reduced, base, two, var_base, "Notebook method: caller overlaps the chorus")
+    plots.plot_pca_named(axes[1], r_ctx.X_reduced * np.sign(r_ctx.X_reduced[ctx == 1, 0].mean()), ctx, two,
+                         var_ctx, "With 100 ms context: caller pulls away")
+    fig.suptitle("Night: frames on the first two principal components", fontweight="bold", color=plots.INK)
+    fig.tight_layout()
+    fig.savefig(ROOT / "figures/night_pca_context.png", bbox_inches="tight")
+    plt.close(fig)
     return {
+        "pc1_pc2_variance": {"notebook_method": round(float(var_base[:2].sum()), 3),
+                             "with_100ms_context": round(float(var_ctx[:2].sum()), 3)},
         "snippet": "night",
         "cluster_names": NIGHT_NAMES,
         "share_of_frames": {int(c): round(float(np.mean(base == c)), 3) for c in (0, 1)},

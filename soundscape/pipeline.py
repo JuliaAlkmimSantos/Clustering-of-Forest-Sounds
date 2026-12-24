@@ -115,7 +115,7 @@ def export(result: ClusterResult, figures_dir, audio_dir, results_dir) -> dict:
         "spectrogram": plots.plot_spectrogram(S_db, result.sr, cfg.hop_length, f"{label} snippet: spectrogram"),
         "pca_clusters": plots.plot_pca_scatter(result.X_reduced, result.labels, f"{label}: agglomerative clusters on MFCC frames"),
         "pca_variance": plots.plot_variance(result.cumulative_variance, cfg.n_components, f"{label}: variance explained by PCA components"),
-        "dendrogram": plots.plot_dendrogram(clustering.linkage_matrix(result.X), f"{label}: Ward dendrogram (truncated)"),
+        "dendrogram": plots.plot_dendrogram(clustering.linkage_matrix(result.X_reduced), f"{label}: Ward dendrogram (truncated)"),
         "mfcc_heatmap": plots.plot_mean_heatmap(result.means, f"{label}: mean MFCC per cluster"),
         "violins": plots.plot_violins(
             clustering.frames_dataframe(result.X, result.labels), result.top_coefficients,
