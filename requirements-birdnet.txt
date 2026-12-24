@@ -1,0 +1,5 @@
+birdnetlib>=0.18
+tensorflow>=2.16
+audioread>=3.0
+resampy>=0.4
+audioop-lts>=0.2; python_version >= "3.13"

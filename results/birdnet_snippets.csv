@@ -1,0 +1,31 @@
+snippet,start_s,end_s,common_name,scientific_name,confidence
+day_20171105_offset42200s_120s,48.0,51.0,Red-billed Dwarf Hornbill,Lophoceros camurus,0.305
+day_20171105_offset42200s_120s,75.0,78.0,Eurasian Scops-Owl,Otus scops,0.364
+day_20171105_offset42200s_120s,78.0,81.0,Red-billed Dwarf Hornbill,Lophoceros camurus,0.178
+day_20171105_offset42200s_120s,93.0,96.0,Red-billed Dwarf Hornbill,Lophoceros camurus,0.766
+day_20171105_offset42200s_120s,111.0,114.0,Red-billed Dwarf Hornbill,Lophoceros camurus,0.809
+night_20171105_offset60s_120s,0.0,3.0,African Wood-Owl,Strix woodfordii,0.334
+night_20171105_offset60s_120s,3.0,6.0,African Wood-Owl,Strix woodfordii,0.621
+night_20171105_offset60s_120s,6.0,9.0,African Wood-Owl,Strix woodfordii,0.316
+night_20171105_offset60s_120s,15.0,18.0,African Wood-Owl,Strix woodfordii,0.113
+night_20171105_offset60s_120s,39.0,42.0,African Wood-Owl,Strix woodfordii,0.103
+night_20171105_offset60s_120s,45.0,48.0,African Wood-Owl,Strix woodfordii,0.156
+night_20171105_offset60s_120s,48.0,51.0,African Wood-Owl,Strix woodfordii,0.256
+night_20171105_offset60s_120s,51.0,54.0,African Wood-Owl,Strix woodfordii,0.185
+night_20171105_offset60s_120s,60.0,63.0,African Wood-Owl,Strix woodfordii,0.194
+night_20171105_offset60s_120s,63.0,66.0,African Wood-Owl,Strix woodfordii,0.163
+night_20171105_offset60s_120s,66.0,69.0,African Wood-Owl,Strix woodfordii,0.275
+night_20171105_offset60s_120s,69.0,72.0,African Wood-Owl,Strix woodfordii,0.198
+night_20171105_offset60s_120s,72.0,75.0,African Wood-Owl,Strix woodfordii,0.328
+night_20171105_offset60s_120s,75.0,78.0,African Wood-Owl,Strix woodfordii,0.346
+night_20171105_offset60s_120s,78.0,81.0,African Wood-Owl,Strix woodfordii,0.149
+night_20171105_offset60s_120s,81.0,84.0,African Wood-Owl,Strix woodfordii,0.19
+night_20171105_offset60s_120s,84.0,87.0,African Wood-Owl,Strix woodfordii,0.227
+night_20171105_offset60s_120s,87.0,90.0,African Wood-Owl,Strix woodfordii,0.227
+night_20171105_offset60s_120s,90.0,93.0,African Wood-Owl,Strix woodfordii,0.255
+night_20171105_offset60s_120s,93.0,96.0,African Wood-Owl,Strix woodfordii,0.358
+night_20171105_offset60s_120s,96.0,99.0,African Wood-Owl,Strix woodfordii,0.346
+night_20171105_offset60s_120s,102.0,105.0,African Wood-Owl,Strix woodfordii,0.168
+night_20171105_offset60s_120s,105.0,108.0,African Wood-Owl,Strix woodfordii,0.184
+night_20171105_offset60s_120s,111.0,114.0,African Wood-Owl,Strix woodfordii,0.11
+night_20171105_offset60s_120s,114.0,117.0,African Wood-Owl,Strix woodfordii,0.13
