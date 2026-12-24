@@ -20,16 +20,24 @@ groups against what is actually visible and audible in the recording.
 3. **One method change mattered most: giving each frame 100 ms of context.** It doubled the
    separation between clusters, made the night result stable, and stopped the night cluster from
    firing on random frames. Adding delta features made things worse.
+4. **A bird-sound model names the low call, and only the low call.** BirdNET suggests the low call is
+   a Red-billed Dwarf Hornbill on 4 of its 5 calls, with confidence up to 0.81. It names none of the
+   9 high calls. At night, its only label is just as strong before the caller arrives as after, so it
+   is not the caller. Both gaps have a likely reason. The recording holds no sound above 4 kHz, and
+   the high call sits right at that edge. The night caller is most likely not a bird.
 
 **Conclusion:** unsupervised clustering of MFCC frames can isolate distinct, repeating calls in raw
 forest audio, provided they stand apart in frequency and each frame sees some surrounding sound.
-It finds *sounds*, not *species*: turning these clusters into a classifier needs labels.
+It finds *sounds*, not *species*: turning these clusters into a classifier needs labels. A
+pretrained bird model can suggest a first label when a call fits inside the recording's frequency
+range, as the hornbill does. The other calls still need a person to name them.
 
 | | Night, 20:08 | Dawn, 07:51 |
 |---|---|---|
 | Background | a constant insect chorus, 2 to 2.8 kHz, 92 % of frames | quiet gaps between calls, 65 % of frames |
 | Callers found | one pulsing caller near 1.7 kHz, from 1:30 | a high call near 3.2 kHz and a descending call from 1.4 to 1 kHz |
 | Rhythm | pulses about every 30 ms | each call repeats every 13 to 16 s |
+| BirdNET suggests | nothing for the caller | low call: Red-billed Dwarf Hornbill, up to 0.81 (to confirm); high call: nothing |
 | Listen | [`night_cluster1.wav`](audio/night_cluster1.wav) | [`day_cluster2.wav`](audio/day_cluster2.wav) (high call), [`day_cluster1.wav`](audio/day_cluster1.wav) (low call) |
 
 ---
@@ -116,6 +124,56 @@ single non-background cluster; the cluster's size shows whether it is specific o
 - **K-means is more stable on dawn but less specific at night.** It catches the night caller only by
   putting 30 % of all frames in its cluster.
 
+### Finding 4. BirdNET names the low call, and only the low call
+
+BirdNET, from the Cornell Lab of Ornithology, is a neural network trained to recognise birds by their
+calls. I ran it on both snippets, restricted to species expected in northern Congo in early
+November, with [`scripts/birdnet_check.py`](scripts/birdnet_check.py). It gives a label and a
+confidence for each 3-second window. I then lined those windows up with the calls the clustering
+found, using [`scripts/birdnet_figures.py`](scripts/birdnet_figures.py).
+
+![Dawn spectrogram with the clustered calls and BirdNET's labels per 3 s window](figures/birdnet_day.png)
+
+**The low call: a suggested Red-billed Dwarf Hornbill.** Four of the five low calls fall in a window
+that BirdNET labels Red-billed Dwarf Hornbill (*Lophoceros camurus*), with confidence 0.31, 0.18,
+0.77 and 0.81. The fifth, at 1:01, gets no label. BirdNET's only other dawn label is a Eurasian
+Scops-Owl at 0.36. It appears once, at low confidence, and touches the start of the low call at
+1:17, so I treat it as noise.
+
+**The high call: no match.** None of the nine high calls gets a label. In the first 45 seconds only
+the high call is calling, and BirdNET labels nothing at all there.
+
+![Night spectrogram with the caller and BirdNET's labels per 3 s window](figures/birdnet_night.png)
+
+**The night caller: no match.** BirdNET suggests an African Wood-Owl (*Strix woodfordii*) in 25 of
+the 40 windows, but at low confidence and from the first seconds of the snippet. It does not react
+when the caller arrives. Mean confidence is 0.24 before 1:30 and 0.22 after, and the highest score,
+0.62, comes at 0:03. Either a faint owl is calling that the clustering did not separate from the
+chorus, or the chorus itself triggers the label. Either way, it is not the 1.7 kHz caller.
+
+**Why only the low call?**
+
+| Call | Frequency | BirdNET | Most likely reason |
+|---|---|---|---|
+| Low call | 1 to 1.5 kHz | Red-billed Dwarf Hornbill, up to 0.81 | The call sits well inside the recording's range, so BirdNET hears all of it. |
+| High call | 3 to 3.6 kHz | nothing | The call sits at the 4 kHz edge of the recording, so any part of it above 4 kHz is missing. |
+| Night caller | 1.6 to 1.9 kHz | nothing (an owl label that ignores it) | A steady 30 ms pulse is typical of insects and frogs, which BirdNET is not built to name. |
+
+- **The recording stops at 4 kHz.** It was sampled at 8 kHz, which suits its original purpose:
+  monitoring forest elephants, whose calls are very low. BirdNET learned from recordings that go up to
+  about 15 kHz. Many birds are recognised by their higher notes, and those are lost here.
+- **Central African birds are poorly represented.** There are far fewer public recordings of these
+  species than of European or North American birds, so BirdNET has less to compare them with. A loud,
+  common call such as a hornbill's is the most likely to be covered.
+- **The high call could also be something other than a bird,** such as a frog or an insect. Nothing in
+  these two minutes settles that.
+
+**What this adds.** The clustering finds *when* each call happens, and that is what makes a model's
+label checkable: BirdNET's hornbill windows land on the low call, not on the high call or the gaps.
+The hornbill is still a suggestion. To confirm it, compare [`day_cluster1.wav`](audio/day_cluster1.wav)
+with reference recordings of the species on [xeno-canto](https://xeno-canto.org). The high call and
+the night caller need a person to identify them, or a model trained on low-sample-rate forest audio.
+
 ## Is it ready for a classifier?
 
 Not yet. Even with context, dawn separation (0.44) is below the 0.5 that would mean clearly separated
@@ -140,8 +198,8 @@ circular: the labels come from the same features. See
 3. **Turn the clusters into a call detector.** Train a model on the cluster labels and run it over the
    full 24 h recording to count each call per hour: when the dawn chorus starts and when the insects
    take over.
-4. **Compare with a learned bird-sound model** such as BirdNET, to see whether it separates the dawn
-   calls better than MFCCs.
+4. **Confirm BirdNET's hornbill suggestion** by ear against reference recordings. For the high call
+   and the night caller, try a model trained on low-sample-rate audio or on frogs and insects.
 
 ---
 
@@ -215,7 +273,7 @@ for how they were cut and the terms of use.
 |---|---|
 | [`notebooks/`](notebooks/) | the original Colab notebook where the exploration happened (outputs stripped) |
 | [`soundscape/`](soundscape/) | the analysis as reusable code: features, clustering, interpretation in Hz and seconds, audio, plots |
-| [`scripts/`](scripts/) | one script per result: `reproduce.py`, `findings.py`, `compare_methods.py`, `separation_check.py` |
+| [`scripts/`](scripts/) | one script per result: `reproduce.py`, `findings.py`, `compare_methods.py`, `separation_check.py`, `birdnet_check.py`, `birdnet_figures.py` |
 | [`figures/`](figures/), [`audio/`](audio/), [`results/`](results/) | the outputs used in this README |
 | `portfolio/` | metadata for my portfolio website |
 
@@ -230,6 +288,11 @@ python scripts/reproduce.py         # clusters, cluster audio and the method-det
 python scripts/findings.py          # the evidence: timelines, spectra in Hz, dendrogram, PCA views, call capture
 python scripts/compare_methods.py   # the "what worked" table
 python scripts/separation_check.py  # the classifier-readiness checks
+python scripts/birdnet_figures.py   # Finding 4 figures, from the saved BirdNET results
+
+# Optional: rerun BirdNET itself (needs TensorFlow)
+pip install -r requirements-birdnet.txt
+python scripts/birdnet_check.py
 ```
 
 Two differences from the notebook. Cluster audio is merged into continuous segments, so it plays in

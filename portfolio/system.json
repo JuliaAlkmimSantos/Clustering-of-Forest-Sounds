@@ -79,6 +79,13 @@
       "label": "Method comparison",
       "summary": "Notebook method against delta MFCCs, 100 ms context and k-means, scored on separation, stability and call capture.",
       "code": "scripts/compare_methods.py"
+    },
+    {
+      "id": "birdnet",
+      "stage": "output",
+      "label": "BirdNET cross-check",
+      "summary": "A pretrained bird-sound model run on both snippets, its 3 s labels lined up with the clustered calls. It names the low call (a suggested hornbill) and nothing else; the 8 kHz recording explains most of the gap.",
+      "code": "scripts/birdnet_check.py, scripts/birdnet_figures.py"
     }
   ],
   "edges": [
@@ -121,6 +128,10 @@
     [
       "cluster",
       "compare"
+    ],
+    [
+      "interpret",
+      "birdnet"
     ]
   ],
   "entrypoints": {
@@ -129,6 +140,7 @@
     "notebook": "notebooks/forest_sounds_clustering_colab.ipynb",
     "separation": "python scripts/separation_check.py",
     "findings": "python scripts/findings.py",
-    "compare": "python scripts/compare_methods.py"
+    "compare": "python scripts/compare_methods.py",
+    "birdnet": "python scripts/birdnet_figures.py"
   }
 }

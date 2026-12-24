@@ -1,0 +1,75 @@
+{
+  "day": {
+    "windows": [
+      {
+        "window_s": [
+          48.0,
+          51.0
+        ],
+        "species": "Red-billed Dwarf Hornbill",
+        "confidence": 0.305,
+        "overlaps_low_call_s": 0.44,
+        "overlaps_high_call_s": 0.0
+      },
+      {
+        "window_s": [
+          75.0,
+          78.0
+        ],
+        "species": "Eurasian Scops-Owl",
+        "confidence": 0.364,
+        "overlaps_low_call_s": 0.46,
+        "overlaps_high_call_s": 0.0
+      },
+      {
+        "window_s": [
+          78.0,
+          81.0
+        ],
+        "species": "Red-billed Dwarf Hornbill",
+        "confidence": 0.178,
+        "overlaps_low_call_s": 1.96,
+        "overlaps_high_call_s": 0.0
+      },
+      {
+        "window_s": [
+          93.0,
+          96.0
+        ],
+        "species": "Red-billed Dwarf Hornbill",
+        "confidence": 0.766,
+        "overlaps_low_call_s": 1.36,
+        "overlaps_high_call_s": 0.0
+      },
+      {
+        "window_s": [
+          111.0,
+          114.0
+        ],
+        "species": "Red-billed Dwarf Hornbill",
+        "confidence": 0.809,
+        "overlaps_low_call_s": 1.24,
+        "overlaps_high_call_s": 0.29
+      }
+    ],
+    "low_call_bursts": 5,
+    "low_call_bursts_overlapping_a_hornbill_window": 4,
+    "high_call_bursts": 9,
+    "high_call_bursts_mostly_inside_any_birdnet_window": 0
+  },
+  "night": {
+    "windows_with_a_detection": 25,
+    "windows_total": 40,
+    "species": [
+      "African Wood-Owl"
+    ],
+    "confidence_before_caller": {
+      "mean": 0.24,
+      "max": 0.62
+    },
+    "confidence_with_caller": {
+      "mean": 0.22,
+      "max": 0.36
+    }
+  }
+}
